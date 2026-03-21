@@ -1,6 +1,7 @@
 package pembag_test
 
 import (
+	"encoding/pem"
 	"testing"
 
 	"github.com/sean9999/pembag"
@@ -19,8 +20,8 @@ func TestDecode(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	if bag.Len() != 2 {
-		t.Fatalf("expected 2 blocks, got %d", bag.Len())
+	if len(bag) != 2 {
+		t.Fatalf("expected 2 blocks, got %d", len(bag))
 	}
 }
 
@@ -29,13 +30,17 @@ func TestFilter(t *testing.T) {
 	if err != nil {
 		t.Fatal(err)
 	}
-	certs := bag.Get("CERTIFICATE")
-	if certs.Len() != 1 {
-		t.Fatalf("expected 1 CERTIFICATE block, got %d", certs.Len())
+	certs := bag.Filter(func(b pem.Block) bool {
+		return b.Type == "CERTIFICATE"
+	})
+	if len(certs) != 1 {
+		t.Fatalf("expected 1 CERTIFICATE block, got %d", len(certs))
 	}
-	keys := bag.Get("PRIVATE KEY")
-	if keys.Len() != 1 {
-		t.Fatalf("expected 1 PRIVATE KEY block, got %d", keys.Len())
+	keys := bag.Filter(func(b pem.Block) bool {
+		return b.Type == "PRIVATE KEY"
+	})
+	if len(keys) != 1 {
+		t.Fatalf("expected 1 PRIVATE KEY block, got %d", len(keys))
 	}
 }
 
