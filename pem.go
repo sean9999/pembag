@@ -4,6 +4,7 @@ import (
 	"encoding/pem"
 	"errors"
 	"fmt"
+	"io"
 	"os"
 )
 
@@ -20,6 +21,12 @@ func (b Bag) Filter(fn func(pem.Block) bool) Bag {
 		}
 	}
 	return c
+}
+
+func (b Bag) OfType(title string) Bag {
+	return b.Filter(func(block pem.Block) bool {
+		return block.Type == title
+	})
 }
 
 // Decode parses all PEM blocks from data and returns a Bag.
@@ -82,11 +89,23 @@ func (b *Bag) Write(data []byte) (int, error) {
 	return len(data) - len(rest), nil
 }
 
+func From(r io.Reader) (*Bag, error) {
+	b := make(Bag, 0)
+	_, err := io.Copy(&b, r)
+	if err != nil {
+		return nil, fmt.Errorf("%w: %w", ErrPemBag, err)
+	}
+	return &b, nil
+}
+
 func (b Bag) Read(data []byte) (int, error) {
+	if data == nil || len(data) == 0 {
+		return 0, io.EOF
+	}
 	everything, err := b.Encode()
 	if err != nil {
 		return 0, err
 	}
 	i := copy(data, everything)
-	return i, nil
+	return i, io.EOF
 }
