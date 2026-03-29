@@ -99,7 +99,7 @@ func From(r io.Reader) (*Bag, error) {
 }
 
 func (b Bag) Read(data []byte) (int, error) {
-	if data == nil || len(data) == 0 {
+	if len(data) == 0 {
 		return 0, io.EOF
 	}
 	everything, err := b.Encode()
