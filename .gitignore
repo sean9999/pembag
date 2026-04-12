@@ -1,1 +1,6 @@
 .idea/
+coverage.html
+coverate.out
+*.log
+.DS_Store
+
