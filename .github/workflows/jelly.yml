@@ -27,18 +27,19 @@ jobs:
           go-version: stable
 
       - run: make binaries
+      - run: zip -r binaries.zip bin/
 
-      - name: Upload Binaries
-        uses: actions/upload-artifact@v7
-        with:
-          name: binaries
-          path: bin/
+#      - name: Upload Binaries
+#        uses: actions/upload-artifact@v7
+#        with:
+#          name: binaries
+#          path: bin/
+#
 
       - name: Release
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            bin/darwin-amd64/
-            bin/linux-arm64/
-            bin/linux-amd64/
+            binaries.zip
             README.md
+            relase_notes.txt
