@@ -1,8 +1,11 @@
 name: Release Binaries
 on:
+  label:
+    types:
+      - yikes
   push:
     tags:
-      - 'v*' # Triggers whenever you push a tag like v1.0.0
+      - 'xv*' # Triggers whenever you push a tag like v1.0.0
 
 permissions:
   contents: write # Required to create/update releases
