@@ -57,26 +57,48 @@ jobs:
           mkdir -p bin
           for fullpath in ./cmd/*; do
             folder=$(basename $fullpath)
-            GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -o bin/$folder-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }} ./cmd/$folder
+            mkdir -p bin/${{ matrix.os }}/${{ matrix.arch }}
+            GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -o bin/${{ matrix.os }}/${{ matrix.arch }}/$folder${{ matrix.ext }} ./cmd/$folder
           done
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
           name: binaries-${{ matrix.os }}-${{ matrix.arch }}
-          path: bin/
+          path: bin/${{ matrix.os }}/${{ matrix.arch }}/
 
   release:
     needs: build
     runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        include:
+          - os: linux
+            arch: amd64
+            ext: ""
+          - os: linux
+            arch: arm64
+            ext: ""
+          - os: darwin
+            arch: amd64
+            ext: ""
+          - os: darwin
+            arch: arm64
+            ext: ""
+          - os: windows
+            arch: amd64
+            ext: ".exe"
+          - os: windows
+            arch: arm64
+            ext: ".exe"
     permissions:
       contents: write
+
     steps:
       - name: Download All Artifacts
         uses: actions/download-artifact@v4
         with:
-          path: artifacts
-          merge-multiple: true
+          path: artifacts/bin/${{ matrix.os }}/${{ matrix.arch }}/*
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
