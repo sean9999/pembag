@@ -9,20 +9,36 @@ info:
 bin:
 	mkdir -p bin
 
-binaries: bin/pembag
+binaries: folders bin/pembag bin/hello
+
+folders: bin
+	mkdir bin/darwin-arm64
+	mkdir bin/darwin-amd64
+	mkdir bin/linux-arm64
+	mkdir bin/linux-amd64
 
 bin/pembag:
-	go build -o bin/pembag -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/pembag;
+	GOOS=darwin GOARCH=arm64 go build -o bin/darwin-arm64/pembag -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/pembag;
+	GOOS=darwin GOARCH=amd64 go build -o bin/darwin-amd64/pembag -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/pembag;
+	GOOS=linux GOARCH=arm64 go build -o bin/linux-arm64/pembag -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/pembag;
+	GOOS=linux GOARCH=amd64 go build -o bin/linux-amd64/pembag -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/pembag;
+
+bin/hello:
+	GOOS=darwin GOARCH=arm64 go build -o bin/darwin-arm64/hello -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/hello;
+	GOOS=darwin GOARCH=amd64 go build -o bin/darwin-amd64/hello -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/hello;
+	GOOS=linux GOARCH=arm64 go build -o bin/linux-arm64/hello -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/hello;
+	GOOS=linux GOARCH=amd64 go build -o bin/linux-amd64/hello -ldflags="-X 'main.Version=$(REF)' -X 'main.Branch=$(BRANCH)'" ./cmd/hello;
 
 tidy:
 	go mod tidy
 
 install:
 	go install ./cmd/pembag
+	go install ./cmd/hello
 
 clean:
 	go clean
-	rm bin/*
+	rm -rf bin/*
 
 upgrade:
 	go get -u
