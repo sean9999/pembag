@@ -1,4 +1,4 @@
-/qname: Release Binaries
+name: Release Binaries
 
 on:
   push:
