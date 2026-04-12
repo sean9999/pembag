@@ -4,12 +4,8 @@ on:
     tags:
       - "v*"
 jobs:
-  build:
-    runs-on: ${{ matrix.os }}
-    strategy:
-      matrix:
-        os: [linux, windows, darwin]
-        arch: [amd64, arm64]
+  setup:
+    runs-on: ubuntu-latest
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v6
@@ -22,6 +18,15 @@ jobs:
       - name: Run Tests
         run: go test ./...
 
+  build:
+    needs: setup
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        os: [ linux, windows, darwin ]
+        arch: [ amd64, arm64 ]
+
+    steps:
       - name: Build Binary
         run: |
           GOOS=${{ matrix.os }} \
