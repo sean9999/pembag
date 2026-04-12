@@ -52,16 +52,18 @@ jobs:
         with:
           go-version: '1.26'
 
-      - name: Build Binary
+      - name: Loop through cmd and build
         run: |
-          GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} \
-          go build -o pembag-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }} ./cmd/pembag
+          for folder in "$(ls cmd)"; do
+            mkdir -p bin/$folder
+            GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -o bin/$folder/${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }} ./cmd/$folder
+          done
 
       - name: Upload Artifact
         uses: actions/upload-artifact@v4
         with:
-          name: pembag-${{ matrix.os }}-${{ matrix.arch }}
-          path: pembag-${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }}
+          name: binaries
+          path: bin/
 
   release:
     needs: build
