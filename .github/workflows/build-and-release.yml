@@ -67,7 +67,7 @@ jobs:
           name: binaries-${{ matrix.os }}-${{ matrix.arch }}
           path: bin/${{ matrix.os }}/${{ matrix.arch }}/
 
-  release:
+  art:
     needs: build
     runs-on: ubuntu-latest
     strategy:
@@ -94,11 +94,13 @@ jobs:
     permissions:
       contents: write
 
+  release:
+    runs-on: ubuntu-latest
     steps:
       - name: Download All Artifacts
         uses: actions/download-artifact@v4
         with:
-          path: artifacts/bin/${{ matrix.os }}/${{ matrix.arch }}/*
+          path: artifacts/**/*
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
