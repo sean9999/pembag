@@ -1,8 +1,5 @@
 name: Release Binaries
 on:
-  label:
-    types:
-      - yikes
   push:
     tags:
       - 'xv*' # Triggers whenever you push a tag like v1.0.0
