@@ -1,0 +1,36 @@
+name: Release Binaries
+on:
+  push:
+    tags:
+      - 'v*' # Triggers whenever you push a tag like v1.0.0
+
+permissions:
+  contents: write # Required to create/update releases
+
+jobs:
+  build-and-release:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout code
+        uses: [actions/checkout@v4](https://github.com)
+
+      - name: Set up Go
+        uses: [actions/setup-go@v5](https://github.com/actions/setup-go)
+        with:
+          go-version-file: 'go.mod' # Syncs Go version with your project
+
+      - name: Build Binary
+        run: |
+          # Example cross-compiling for Linux
+          GOOS=linux GOARCH=amd64 go build -o my-app-linux-amd64 .
+          # Example for Windows
+          GOOS=windows GOARCH=amd64 go build -o my-app-windows-amd64.exe .
+
+      - name: Upload to Release
+        uses: [softprops/action-gh-release@v1](https://github.com)
+        with:
+          files: |
+            my-app-linux-amd64
+            my-app-windows-amd64.exe
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }} # Built-in token
