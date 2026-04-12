@@ -54,7 +54,7 @@ jobs:
 
       - name: Loop through cmd and build
         run: |
-          for folder in "$(ls cmd)"; do
+          for folder in ./cmd/*; do
             mkdir -p bin/$folder
             GOOS=${{ matrix.os }} GOARCH=${{ matrix.arch }} go build -o bin/$folder/${{ matrix.os }}-${{ matrix.arch }}${{ matrix.ext }} ./cmd/$folder
           done
