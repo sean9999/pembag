@@ -76,11 +76,18 @@ jobs:
       - name: Download All Artifacts
         uses: actions/download-artifact@v4
         with:
-          path: artifacts/**/*
+          path: artifacts
+
+      - name: Create per-platform archives
+        run: |
+          for artifact_dir in artifacts/binaries-*; do
+            os_arch=$(basename "$artifact_dir" | sed 's/^binaries-//')
+            (cd "$artifact_dir" && zip -r "../../${os_arch}.zip" .)
+          done
 
       - name: Create GitHub Release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ github.ref_name }}
-          files: artifacts/**/*
+          files: "*.zip"
           generate_release_notes: true
