@@ -38,5 +38,7 @@ jobs:
         uses: softprops/action-gh-release@v3
         with:
           files: |
-            bin/**
+            bin/darwin-amd64/
+            bin/linux-arm64/
+            bin/linux-amd64/
             README.md
